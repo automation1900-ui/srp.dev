@@ -20,6 +20,11 @@ const SCENES = [
   'Database',
   'CPU Chip',
   'Neural Git',
+  'Server Rack',
+  'API Gateway',
+  'Mech Key',
+  'Cyber Shield',
+  'Docker Stack',
 ] as const;
 
 export default function WebGLStudio() {
@@ -602,6 +607,93 @@ export default function WebGLStudio() {
     gitRing.rotation.x = Math.PI / 2.2;
     neuralGit.add(gitRing);
 
+    // 15: Cloud Server Rack
+    const serverRack = new THREE.Group();
+    const rackChassis = new THREE.Mesh(new THREE.BoxGeometry(1.75, 2.55, 1.35), matDarkMetal);
+    const rackFrame = new THREE.Mesh(new THREE.BoxGeometry(1.82, 2.62, 1.28), matWireCyan);
+    const rackLeds: THREE.Mesh[] = [];
+    for (let i = 0; i < 4; i++) {
+      const y = -0.82 + i * 0.55;
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.36, 1.42), matSilver);
+      blade.position.y = y;
+      const led = new THREE.Mesh(
+        new THREE.BoxGeometry(0.45, 0.06, 0.04),
+        i % 2 === 0 ? matPlasma : matIridescentPurple,
+      );
+      led.position.set(-0.38, y, 0.72);
+      serverRack.add(blade, led);
+      rackLeds.push(led);
+    }
+    serverRack.add(rackChassis, rackFrame);
+
+    // 16: API Gateway Hub
+    const apiGateway = new THREE.Group();
+    const apiCore = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 0.42, 6), matPlasma);
+    apiCore.rotation.x = Math.PI / 2;
+    const apiOuterRing = new THREE.Mesh(new THREE.TorusGeometry(1.78, 0.032, 14, 96), matChromeCyan);
+    const apiEndpointNodes = new THREE.Group();
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.12, 8), matChromeCyan);
+      spoke.position.set(Math.cos(a) * 1.15, Math.sin(a) * 1.15, 0);
+      spoke.rotation.z = a - Math.PI / 2;
+      const ep = new THREE.Mesh(
+        new THREE.SphereGeometry(0.16, 18, 18),
+        i % 2 === 0 ? matIridescentPurple : matChromeCyan,
+      );
+      ep.position.set(Math.cos(a) * 1.78, Math.sin(a) * 1.78, 0);
+      apiEndpointNodes.add(spoke, ep);
+    }
+    apiGateway.add(apiCore, apiOuterRing, apiEndpointNodes);
+
+    // 17: Mechanical Developer Keycap
+    const mechKey = new THREE.Group();
+    const keyBase = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.32, 1.9), matDarkMetal);
+    keyBase.position.y = -0.65;
+    const switchStem = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.65, 16), matPlasma);
+    switchStem.position.y = -0.25;
+    const keycap = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 1.05, 0.78, 4), matChromeCyan);
+    keycap.rotation.y = Math.PI / 4;
+    keycap.position.y = 0.35;
+    const rgbUnderglow = new THREE.Mesh(new THREE.TorusGeometry(1.38, 0.045, 14, 64), matIridescentPurple);
+    rgbUnderglow.rotation.x = Math.PI / 2;
+    rgbUnderglow.position.y = -0.5;
+    mechKey.add(keyBase, switchStem, keycap, rgbUnderglow);
+    mechKey.rotation.x = 0.32;
+
+    // 18: Cyber Security Shield
+    const cyberShield = new THREE.Group();
+    const shieldPlate = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 0.85, 0.24, 6), matChromeCyan);
+    shieldPlate.rotation.x = Math.PI / 2;
+    const shieldCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), matPlasma);
+    shieldCore.position.z = 0.22;
+    const shieldRing = new THREE.Mesh(new THREE.TorusGeometry(1.82, 0.032, 14, 72), matIridescentPurple);
+    cyberShield.add(shieldPlate, shieldCore, shieldRing);
+
+    // 19: Docker Cloud Container Stack
+    const dockerStack = new THREE.Group();
+    const dockPlatform = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.16, 1.65), matSilver);
+    dockPlatform.position.y = -0.68;
+    const containerBlocks: THREE.Mesh[] = [];
+    const blockOffsets: [number, number, number][] = [
+      [-0.65, -0.25, 0.25],
+      [0.05, -0.25, 0.25],
+      [0.75, -0.25, 0.25],
+      [-0.3, 0.32, 0.25],
+      [0.4, 0.32, 0.25],
+      [0.05, 0.88, 0.25],
+    ];
+    blockOffsets.forEach((posOffset, idx) => {
+      const box = new THREE.Mesh(
+        new THREE.BoxGeometry(0.58, 0.46, 0.85),
+        idx % 2 === 0 ? matChromeCyan : matIridescentPurple,
+      );
+      box.position.set(posOffset[0], posOffset[1], posOffset[2]);
+      dockerStack.add(box);
+      containerBlocks.push(box);
+    });
+    dockerStack.add(dockPlatform);
+
     const models = [
       cyberOrb,
       holoCore,
@@ -618,6 +710,11 @@ export default function WebGLStudio() {
       dbStack,
       cpuChip,
       neuralGit,
+      serverRack,
+      apiGateway,
+      mechKey,
+      cyberShield,
+      dockerStack,
     ];
     models.forEach((m, idx) => {
       m.visible = idx === 0;
@@ -824,6 +921,23 @@ export default function WebGLStudio() {
         cpuHalo.rotation.z = t * 0.55;
       } else if (neuralGit.visible) {
         gitRing.rotation.z = -t * 0.4;
+      } else if (serverRack.visible) {
+        rackLeds.forEach((led, idx) => {
+          led.scale.x = 0.65 + Math.abs(Math.sin(t * 3.5 + idx)) * 0.55;
+        });
+      } else if (apiGateway.visible) {
+        apiEndpointNodes.rotation.z = t * 0.4;
+        apiCore.rotation.y = t * 0.8;
+      } else if (mechKey.visible) {
+        const press = Math.max(0, Math.sin(t * 2.5)) * 0.16;
+        keycap.position.y = 0.35 - press;
+      } else if (cyberShield.visible) {
+        shieldCore.rotation.y = t * 0.85;
+        shieldRing.rotation.z = -t * 0.5;
+      } else if (dockerStack.visible) {
+        containerBlocks.forEach((b, idx) => {
+          b.position.y += Math.sin(t * 2.4 + idx) * 0.0018;
+        });
       }
 
       bloomSprite.material.opacity = 0.72 + Math.sin(t * 2.1) * 0.14;
@@ -982,7 +1096,7 @@ export default function WebGLStudio() {
             </div>
           </div>
 
-          <div className="lab-hint">Drag to rotate &middot; Scroll selector for 15 3D models</div>
+          <div className="lab-hint">Drag to rotate &middot; Scroll selector for 20 3D models</div>
 
           <div
             className="lab-model-selector"
