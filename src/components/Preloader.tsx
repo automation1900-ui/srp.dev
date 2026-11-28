@@ -6,9 +6,9 @@ interface PreloaderProps {
 }
 
 const STATUS_MESSAGES = [
-  { threshold: 0, text: 'INITIALIZING THREE.JS WEBGL STUDIO...' },
-  { threshold: 40, text: 'LOADING 60 FPS PBR ENGINE...' },
-  { threshold: 80, text: 'SYSTEM READY // LAUNCHING SRP.DEV' },
+  { threshold: 0, text: 'Crafting digital precision...' },
+  { threshold: 40, text: 'Preparing interactive experience...' },
+  { threshold: 80, text: 'Welcome to SRP Developer' },
 ];
 
 export function Preloader({ onComplete }: PreloaderProps) {
@@ -66,7 +66,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
           <div className="preloader-box">
             <div className="preloader-top-badge">
               <span className="hero-pulse-dot" />
-              <span>SYSTEM CALIBRATION // 60 FPS</span>
+              <span>SRP DEVELOPER &middot; DIGITAL STUDIO</span>
             </div>
 
             <div className="preloader-logo-ring">

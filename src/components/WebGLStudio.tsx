@@ -3,7 +3,19 @@ import { motion } from 'motion/react';
 import * as THREE from 'three';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
-const SCENES = ['Cyber Orb', 'Holo Core', 'Quantum Matrix'] as const;
+
+const SCENES = [
+  'Cyber Orb',
+  'Holo Core',
+  'Quantum Matrix',
+  'Solar System',
+  'Smartphone',
+  'Laptop',
+  'Smartwatch',
+  'Coffee Mug',
+  'Headphones',
+  'Rocket',
+] as const;
 
 export default function WebGLStudio() {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -114,6 +126,21 @@ export default function WebGLStudio() {
       emissiveIntensity: 0.5,
     });
 
+    const matDarkMetal = new THREE.MeshPhysicalMaterial({
+      color: 0x181c28,
+      metalness: 0.85,
+      roughness: 0.22,
+      clearcoat: 0.8,
+      clearcoatRoughness: 0.15,
+    });
+
+    const matSilver = new THREE.MeshPhysicalMaterial({
+      color: 0xdbeafe,
+      metalness: 0.92,
+      roughness: 0.14,
+      clearcoat: 1.0,
+    });
+
     const matWireCyan = new THREE.MeshBasicMaterial({
       color: 0x78b8e8,
       wireframe: true,
@@ -141,7 +168,7 @@ export default function WebGLStudio() {
     bloomSprite.scale.set(5.4, 5.4, 1);
     group.add(bloomSprite);
 
-    // Scene 0: Cyber Neural Orb
+    // 0: Cyber Neural Orb
     const cyberOrb = new THREE.Group();
     const orbInner = new THREE.Mesh(new THREE.IcosahedronGeometry(0.84, 1), matPlasma);
     const orbShell = new THREE.Mesh(new THREE.IcosahedronGeometry(1.38, 2), matWireCyan);
@@ -160,7 +187,7 @@ export default function WebGLStudio() {
     orbRing1.add(orbNodes);
     cyberOrb.add(orbInner, orbShell, orbRing1, orbRing2);
 
-    // Scene 1: Holographic Tech Core
+    // 1: Holographic Tech Core
     const holoCore = new THREE.Group();
     const holoPrism = new THREE.Mesh(
       new THREE.OctahedronGeometry(1.25, 0),
@@ -179,7 +206,7 @@ export default function WebGLStudio() {
     holoRing.rotation.x = Math.PI / 2.2;
     holoCore.add(holoPrism, holoCage, holoRing);
 
-    // Scene 2: Quantum Data Matrix
+    // 2: Quantum Data Matrix
     const quantumMatrix = new THREE.Group();
     const qSphere = new THREE.Mesh(new THREE.SphereGeometry(0.68, 32, 32), matChromeCyan);
     const qKnot = new THREE.Mesh(new THREE.TorusKnotGeometry(1.18, 0.05, 110, 14), matIridescentPurple);
@@ -189,10 +216,271 @@ export default function WebGLStudio() {
     qGimbal2.rotation.x = Math.PI / 3;
     quantumMatrix.add(qSphere, qKnot, qGimbal1, qGimbal2);
 
-    const models = [cyberOrb, holoCore, quantumMatrix];
-    models[1].visible = false;
-    models[2].visible = false;
-    models.forEach((m) => group.add(m));
+    // 3: Solar System
+    const solarSystem = new THREE.Group();
+    const sunMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.55, 32, 32),
+      new THREE.MeshStandardMaterial({
+        color: 0xffb703,
+        emissive: 0xfb8500,
+        emissiveIntensity: 1.6,
+        roughness: 0.3,
+      }),
+    );
+    solarSystem.add(sunMesh);
+
+    const planetConfigs = [
+      { radius: 0.09, dist: 0.95, speed: 1.6, color: 0x94a3b8, emissive: 0x334155 },
+      { radius: 0.13, dist: 1.32, speed: 1.15, color: 0xf4a261, emissive: 0x7c2d12 },
+      { radius: 0.15, dist: 1.72, speed: 0.85, color: 0x4ea3e0, emissive: 0x0c4a6e, hasMoon: true },
+      { radius: 0.11, dist: 2.1, speed: 0.65, color: 0xef4444, emissive: 0x7f1d1d },
+      { radius: 0.22, dist: 2.58, speed: 0.42, color: 0xe9c46a, emissive: 0x713f12, hasRings: true },
+    ];
+    const solarPlanets: { pivot: THREE.Group; speed: number; moonPivot?: THREE.Group }[] = [];
+    planetConfigs.forEach((cfg, idx) => {
+      const orbitRing = new THREE.Mesh(
+        new THREE.TorusGeometry(cfg.dist, 0.009, 8, 96),
+        new THREE.MeshBasicMaterial({ color: 0x4ea3e0, transparent: true, opacity: 0.22 }),
+      );
+      orbitRing.rotation.x = Math.PI / 2;
+      solarSystem.add(orbitRing);
+
+      const pivot = new THREE.Group();
+      pivot.rotation.y = idx * 1.3;
+      const planet = new THREE.Mesh(
+        new THREE.SphereGeometry(cfg.radius, 24, 24),
+        new THREE.MeshStandardMaterial({
+          color: cfg.color,
+          emissive: cfg.emissive,
+          emissiveIntensity: 0.45,
+          roughness: 0.35,
+          metalness: 0.25,
+        }),
+      );
+      planet.position.x = cfg.dist;
+      pivot.add(planet);
+
+      let moonPivot: THREE.Group | undefined;
+      if (cfg.hasMoon) {
+        moonPivot = new THREE.Group();
+        const moon = new THREE.Mesh(
+          new THREE.SphereGeometry(0.045, 12, 12),
+          new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.5 }),
+        );
+        moon.position.x = 0.28;
+        moonPivot.add(moon);
+        planet.add(moonPivot);
+      }
+
+      if (cfg.hasRings) {
+        const saturnRing = new THREE.Mesh(
+          new THREE.TorusGeometry(0.36, 0.035, 8, 48),
+          new THREE.MeshStandardMaterial({ color: 0xfde68a, transparent: true, opacity: 0.78, roughness: 0.4 }),
+        );
+        saturnRing.rotation.x = Math.PI / 2.6;
+        saturnRing.scale.z = 0.25;
+        planet.add(saturnRing);
+      }
+
+      solarSystem.add(pivot);
+      solarPlanets.push({ pivot, speed: cfg.speed, moonPivot });
+    });
+    solarSystem.rotation.x = 0.32;
+
+    // 4: Modern Flagship Smartphone
+    const smartphone = new THREE.Group();
+    const phoneBody = new THREE.Mesh(new THREE.BoxGeometry(1.38, 2.75, 0.16), matDarkMetal);
+    const phoneBezel = new THREE.Mesh(new THREE.BoxGeometry(1.44, 2.81, 0.12), matSilver);
+    const phoneScreen = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.24, 2.54),
+      new THREE.MeshStandardMaterial({
+        color: 0x091326,
+        emissive: 0x164e82,
+        emissiveIntensity: 0.9,
+        roughness: 0.08,
+        metalness: 0.4,
+      }),
+    );
+    phoneScreen.position.z = 0.085;
+    const uiCard1 = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.42), matPlasma);
+    uiCard1.position.set(0, 0.58, 0.092);
+    const uiCard2 = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.65), matIridescentPurple);
+    uiCard2.position.set(0, -0.1, 0.092);
+    const camBump = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.56, 0.08), matDarkMetal);
+    camBump.position.set(-0.32, 0.92, -0.1);
+    const lens1 = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.06, 20), matChromeCyan);
+    lens1.rotation.x = Math.PI / 2;
+    lens1.position.set(-0.42, 1.04, -0.13);
+    const lens2 = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.06, 20), matChromeCyan);
+    lens2.rotation.x = Math.PI / 2;
+    lens2.position.set(-0.42, 0.78, -0.13);
+    smartphone.add(phoneBezel, phoneBody, phoneScreen, uiCard1, uiCard2, camBump, lens1, lens2);
+
+    // 5: Sleek Developer Laptop
+    const laptop = new THREE.Group();
+    const laptopBase = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.1, 1.85), matSilver);
+    laptopBase.position.set(0, -0.55, 0.3);
+    const keyboard = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.25, 0.85),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x1e3a5f, emissiveIntensity: 0.5 }),
+    );
+    keyboard.rotation.x = -Math.PI / 2;
+    keyboard.position.set(0, -0.49, 0.05);
+    const trackpad = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 0.5), matDarkMetal);
+    trackpad.rotation.x = -Math.PI / 2;
+    trackpad.position.set(0, -0.49, 0.82);
+
+    const lidPivot = new THREE.Group();
+    lidPivot.position.set(0, -0.5, -0.6);
+    lidPivot.rotation.x = -0.3;
+    const lidBack = new THREE.Mesh(new THREE.BoxGeometry(2.7, 1.75, 0.08), matDarkMetal);
+    lidBack.position.set(0, 0.88, 0);
+    const lidScreen = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.48, 1.56),
+      new THREE.MeshStandardMaterial({
+        color: 0x06101e,
+        emissive: 0x1a5696,
+        emissiveIntensity: 0.85,
+        roughness: 0.1,
+      }),
+    );
+    lidScreen.position.set(0, 0.88, 0.045);
+    for (let i = 0; i < 4; i++) {
+      const codeBar = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.1 + (i % 2) * 0.55, 0.09),
+        i % 2 === 0 ? matPlasma : matIridescentPurple,
+      );
+      codeBar.position.set(-0.2, 1.25 - i * 0.25, 0.052);
+      lidPivot.add(codeBar);
+    }
+    lidPivot.add(lidBack, lidScreen);
+    laptop.add(laptopBase, keyboard, trackpad, lidPivot);
+    laptop.rotation.x = 0.25;
+
+    // 6: Smartwatch
+    const smartwatch = new THREE.Group();
+    const watchCase = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.28, 36), matSilver);
+    watchCase.rotation.x = Math.PI / 2;
+    const watchBezel = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.07, 16, 48), matChromeCyan);
+    watchBezel.position.z = 0.13;
+    const watchFace = new THREE.Mesh(
+      new THREE.CircleGeometry(0.86, 36),
+      new THREE.MeshStandardMaterial({ color: 0x040814, emissive: 0x0f2d52, emissiveIntensity: 0.8 }),
+    );
+    watchFace.position.z = 0.15;
+    const watchStrapTop = new THREE.Mesh(new THREE.BoxGeometry(0.82, 1.05, 0.12), matDarkMetal);
+    watchStrapTop.position.set(0, 1.32, -0.05);
+    watchStrapTop.rotation.x = -0.18;
+    const watchStrapBot = new THREE.Mesh(new THREE.BoxGeometry(0.82, 1.05, 0.12), matDarkMetal);
+    watchStrapBot.position.set(0, -1.32, -0.05);
+    watchStrapBot.rotation.x = 0.18;
+    const watchHourHand = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.42, 0.03), matSilver);
+    watchHourHand.position.set(0, 0.16, 0.17);
+    const watchMinHand = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.62, 0.03), matPlasma);
+    watchMinHand.position.set(0.18, 0.18, 0.18);
+    watchMinHand.rotation.z = -0.8;
+    smartwatch.add(watchCase, watchBezel, watchFace, watchStrapTop, watchStrapBot, watchHourHand, watchMinHand);
+
+    // 7: Developer Coffee Mug with Steam
+    const coffeeMug = new THREE.Group();
+    const mugBody = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.84, 1.85, 36, 1, false), matDarkMetal);
+    const mugRim = new THREE.Mesh(new THREE.TorusGeometry(0.91, 0.05, 16, 48), matChromeCyan);
+    mugRim.rotation.x = Math.PI / 2;
+    mugRim.position.y = 0.92;
+    const mugHandle = new THREE.Mesh(
+      new THREE.TorusGeometry(0.55, 0.11, 16, 36, Math.PI),
+      matChromeCyan,
+    );
+    mugHandle.rotation.z = -Math.PI / 2;
+    mugHandle.position.set(0.88, 0.05, 0);
+    const coffeeLiquid = new THREE.Mesh(
+      new THREE.CircleGeometry(0.86, 32),
+      new THREE.MeshStandardMaterial({ color: 0x3e1f0d, emissive: 0x7c3aed, emissiveIntensity: 0.25, roughness: 0.15 }),
+    );
+    coffeeLiquid.rotation.x = -Math.PI / 2;
+    coffeeLiquid.position.y = 0.85;
+    const steamRings: THREE.Mesh[] = [];
+    for (let i = 0; i < 3; i++) {
+      const steam = new THREE.Mesh(
+        new THREE.TorusGeometry(0.28 + i * 0.12, 0.025, 10, 32),
+        new THREE.MeshBasicMaterial({ color: 0x78b8e8, transparent: true, opacity: 0.45 - i * 0.1 }),
+      );
+      steam.rotation.x = Math.PI / 2;
+      steam.position.y = 1.25 + i * 0.35;
+      coffeeMug.add(steam);
+      steamRings.push(steam);
+    }
+    coffeeMug.add(mugBody, mugRim, mugHandle, coffeeLiquid);
+    coffeeMug.position.y = -0.3;
+
+    // 8: Studio Wireless Headphones
+    const headphones = new THREE.Group();
+    const headband = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.11, 18, 56, Math.PI), matDarkMetal);
+    headband.position.y = 0.25;
+    const bandTrim = new THREE.Mesh(new THREE.TorusGeometry(1.33, 0.03, 12, 56, Math.PI), matChromeCyan);
+    bandTrim.position.y = 0.25;
+    const cupLeft = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.42, 32), matDarkMetal);
+    cupLeft.rotation.z = Math.PI / 2;
+    cupLeft.position.set(-1.25, -0.05, 0);
+    const cupRight = cupLeft.clone();
+    cupRight.position.set(1.25, -0.05, 0);
+    const ledLeft = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.04, 14, 36), matPlasma);
+    ledLeft.rotation.y = Math.PI / 2;
+    ledLeft.position.set(-1.47, -0.05, 0);
+    const ledRight = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.04, 14, 36), matIridescentPurple);
+    ledRight.rotation.y = Math.PI / 2;
+    ledRight.position.set(1.47, -0.05, 0);
+    headphones.add(headband, bandTrim, cupLeft, cupRight, ledLeft, ledRight);
+
+    // 9: Aerospace Rocket
+    const rocket = new THREE.Group();
+    const fuselage = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.58, 1.85, 32), matSilver);
+    const noseCone = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.85, 32), matChromeCyan);
+    noseCone.position.y = 1.35;
+    const windowRing = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.04, 12, 24), matDarkMetal);
+    windowRing.position.set(0, 0.35, 0.49);
+    const windowGlass = new THREE.Mesh(new THREE.CircleGeometry(0.2, 24), matPlasma);
+    windowGlass.position.set(0, 0.35, 0.51);
+    for (let i = 0; i < 4; i++) {
+      const finPivot = new THREE.Group();
+      finPivot.rotation.y = (i * Math.PI) / 2;
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.65, 0.52), matIridescentPurple);
+      fin.position.set(0, -0.7, 0.65);
+      fin.rotation.x = 0.25;
+      finPivot.add(fin);
+      rocket.add(finPivot);
+    }
+    const thrusterFlame = new THREE.Mesh(
+      new THREE.ConeGeometry(0.36, 0.95, 24),
+      new THREE.MeshStandardMaterial({
+        color: 0x78b8e8,
+        emissive: 0x4ea3e0,
+        emissiveIntensity: 1.8,
+        transparent: true,
+        opacity: 0.88,
+      }),
+    );
+    thrusterFlame.rotation.x = Math.PI;
+    thrusterFlame.position.y = -1.35;
+    rocket.add(fuselage, noseCone, windowRing, windowGlass, thrusterFlame);
+    rocket.rotation.z = -0.25;
+
+    const models = [
+      cyberOrb,
+      holoCore,
+      quantumMatrix,
+      solarSystem,
+      smartphone,
+      laptop,
+      smartwatch,
+      coffeeMug,
+      headphones,
+      rocket,
+    ];
+    models.forEach((m, idx) => {
+      m.visible = idx === 0;
+      group.add(m);
+    });
     modelsRef.current = models;
 
     // Glowing Multi-Color Particle Field
@@ -363,6 +651,24 @@ export default function WebGLStudio() {
         qKnot.rotation.z = t * 0.45;
         qGimbal1.rotation.x = t * 0.5;
         qGimbal2.rotation.y = -t * 0.4;
+      } else if (solarSystem.visible) {
+        sunMesh.rotation.y = t * 0.3;
+        solarPlanets.forEach((p) => {
+          p.pivot.rotation.y += dt * p.speed;
+          if (p.moonPivot) p.moonPivot.rotation.y += dt * 2.4;
+        });
+      } else if (coffeeMug.visible) {
+        steamRings.forEach((ring, idx) => {
+          const cycle = ((t * 0.5 + idx * 0.33) % 1);
+          ring.position.y = 1.05 + cycle * 1.1;
+          ring.scale.setScalar(1 + cycle * 0.55);
+          (ring.material as THREE.MeshBasicMaterial).opacity = (1 - cycle) * 0.45;
+        });
+      } else if (smartwatch.visible) {
+        watchMinHand.rotation.z = -t * 0.6;
+      } else if (rocket.visible) {
+        thrusterFlame.scale.y = 0.85 + Math.sin(t * 18) * 0.2;
+        rocket.position.y = Math.sin(t * 2.2) * 0.14;
       }
 
       bloomSprite.material.opacity = 0.72 + Math.sin(t * 2.1) * 0.14;
@@ -455,7 +761,7 @@ export default function WebGLStudio() {
 
           <div className="lab-top-tag">
             <span className="hero-pulse-dot" />
-            <span>THREE.JS &middot; PBR STUDIO 60 FPS</span>
+            <span>THREE.JS &middot; 3D INTERACTIVE STUDIO</span>
           </div>
 
           <div
@@ -521,7 +827,7 @@ export default function WebGLStudio() {
             </div>
           </div>
 
-          <div className="lab-hint">Drag to rotate &middot; Move cursor for gyro physics</div>
+          <div className="lab-hint">Drag to rotate &middot; Scroll selector for 10 3D models</div>
 
           <div
             className="lab-model-selector"
