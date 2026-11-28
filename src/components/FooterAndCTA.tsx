@@ -73,7 +73,7 @@ export function Footer() {
               </div>
             </a>
             <p className="footer-brand-p">
-              SRP Developer (srpdev) &mdash; high-performance web development, 3D WebGL experiences, and custom digital solutions by SrpShourov (Srp Shourov).
+              SRP Developer (SRP Web / srpdev / SRP Web Solutions) &mdash; full-stack web development, 3D WebGL experiences, and custom digital solutions in Dhaka, Bangladesh &amp; worldwide by SrpShourov (Srp Shourov / Shourov Dev).
             </p>
           </div>
 

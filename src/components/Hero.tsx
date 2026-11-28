@@ -44,9 +44,10 @@ export function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: EASE, delay: 0.35 }}
         >
-          Led by <strong>SrpShourov</strong> (<strong>Srp Shourov</strong> / <strong>srpdev</strong>) &mdash;
-          engineering fast business websites, e-commerce stores with bKash, SSLCommerz &amp; Stripe, booking systems,
-          and interactive 3D WebGL applications built to rank #1 and convert.
+          Led by <strong>SrpShourov</strong> (<strong>Srp Shourov</strong> / <strong>Shourov Dev</strong> /{' '}
+          <strong>SRP Web Developer</strong>) &mdash; engineering custom websites, React &amp; Next.js apps,
+          WordPress &amp; Shopify e-commerce stores with bKash, SSLCommerz &amp; Stripe, and interactive 3D WebGL
+          experiences in Bangladesh &amp; worldwide.
         </motion.p>
 
         <motion.div
