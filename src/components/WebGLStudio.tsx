@@ -15,6 +15,11 @@ const SCENES = [
   'Coffee Mug',
   'Headphones',
   'Rocket',
+  'Code </>',
+  'Terminal',
+  'Database',
+  'CPU Chip',
+  'Neural Git',
 ] as const;
 
 export default function WebGLStudio() {
@@ -465,6 +470,138 @@ export default function WebGLStudio() {
     rocket.add(fuselage, noseCone, windowRing, windowGlass, thrusterFlame);
     rocket.rotation.z = -0.25;
 
+    // 10: 3D Code Brackets </>
+    const codeBrackets = new THREE.Group();
+    const barGeo = new THREE.BoxGeometry(0.22, 0.95, 0.22);
+    const leftTop = new THREE.Mesh(barGeo, matChromeCyan);
+    leftTop.position.set(-1.05, 0.3, 0);
+    leftTop.rotation.z = -0.68;
+    const leftBot = new THREE.Mesh(barGeo, matChromeCyan);
+    leftBot.position.set(-1.05, -0.3, 0);
+    leftBot.rotation.z = 0.68;
+    const rightTop = new THREE.Mesh(barGeo, matChromeCyan);
+    rightTop.position.set(1.05, 0.3, 0);
+    rightTop.rotation.z = 0.68;
+    const rightBot = new THREE.Mesh(barGeo, matChromeCyan);
+    rightBot.position.set(1.05, -0.3, 0);
+    rightBot.rotation.z = -0.68;
+    const slashMesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.85, 0.22), matIridescentPurple);
+    slashMesh.rotation.z = -0.34;
+    const codeOrbitRing = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.028, 12, 96), matWireCyan);
+    codeOrbitRing.rotation.x = Math.PI / 2.4;
+    codeBrackets.add(leftTop, leftBot, rightTop, rightBot, slashMesh, codeOrbitRing);
+
+    // 11: Holographic Dev Terminal
+    const devTerminal = new THREE.Group();
+    const termFrame = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.78, 0.14), matDarkMetal);
+    const termScreen = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.38, 1.56),
+      new THREE.MeshStandardMaterial({ color: 0x050a14, emissive: 0x0d2847, emissiveIntensity: 0.7 }),
+    );
+    termScreen.position.z = 0.075;
+    const dotColors = [0xef4444, 0xeab308, 0x22c55e];
+    dotColors.forEach((col, i) => {
+      const dot = new THREE.Mesh(
+        new THREE.SphereGeometry(0.055, 14, 14),
+        new THREE.MeshBasicMaterial({ color: col }),
+      );
+      dot.position.set(-0.98 + i * 0.17, 0.63, 0.09);
+      devTerminal.add(dot);
+    });
+    const cliLines = [
+      { w: 1.45, y: 0.32, mat: matPlasma },
+      { w: 1.85, y: 0.04, mat: matChromeCyan },
+      { w: 1.15, y: -0.24, mat: matIridescentPurple },
+      { w: 1.6, y: -0.52, mat: matChromeCyan },
+    ];
+    cliLines.forEach((ln) => {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(ln.w, 0.09, 0.04), ln.mat);
+      bar.position.set(-1.0 + ln.w / 2, ln.y, 0.09);
+      devTerminal.add(bar);
+    });
+    const termCursor = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.18, 0.05), matPlasma);
+    termCursor.position.set(0.74, -0.52, 0.1);
+    devTerminal.add(termFrame, termScreen, termCursor);
+
+    // 12: Cloud Database Stack
+    const dbStack = new THREE.Group();
+    const dbRings: THREE.Mesh[] = [];
+    for (let i = 0; i < 3; i++) {
+      const y = (i - 1) * 0.72;
+      const tier = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.44, 36), matDarkMetal);
+      tier.position.y = y;
+      const glowBand = new THREE.Mesh(
+        new THREE.TorusGeometry(1.16, 0.04, 14, 48),
+        i === 1 ? matIridescentPurple : matChromeCyan,
+      );
+      glowBand.rotation.x = Math.PI / 2;
+      glowBand.position.y = y + 0.12;
+      const statusLed = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 12), matPlasma);
+      statusLed.position.set(0.82, y, 0.82);
+      dbStack.add(tier, glowBand, statusLed);
+      dbRings.push(glowBand);
+    }
+    const dbCoreBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.9, 16), matWireCyan);
+    dbStack.add(dbCoreBeam);
+
+    // 13: CPU Microchip
+    const cpuChip = new THREE.Group();
+    const pcbBoard = new THREE.Mesh(new THREE.BoxGeometry(2.15, 2.15, 0.14), matDarkMetal);
+    const ihsLid = new THREE.Mesh(new THREE.BoxGeometry(1.38, 1.38, 0.16), matSilver);
+    ihsLid.position.z = 0.12;
+    const siliconDie = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.65, 0.08), matPlasma);
+    siliconDie.position.z = 0.21;
+    const cpuHalo = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.025, 12, 64), matIridescentPurple);
+    cpuHalo.position.z = 0.18;
+    for (let i = -2; i <= 2; i++) {
+      const offset = i * 0.36;
+      const pinTop = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.26, 0.06), matChromeCyan);
+      pinTop.position.set(offset, 1.18, 0);
+      const pinBot = pinTop.clone();
+      pinBot.position.set(offset, -1.18, 0);
+      const pinLeft = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.12, 0.06), matChromeCyan);
+      pinLeft.position.set(-1.18, offset, 0);
+      const pinRight = pinLeft.clone();
+      pinRight.position.set(1.18, offset, 0);
+      cpuChip.add(pinTop, pinBot, pinLeft, pinRight);
+    }
+    cpuChip.add(pcbBoard, ihsLid, siliconDie, cpuHalo);
+    cpuChip.rotation.x = -0.25;
+
+    // 14: Neural Git Commit Graph
+    const neuralGit = new THREE.Group();
+    const nodeCoords: [number, number, number][] = [
+      [0, 1.25, 0],
+      [-0.95, 0.45, 0.4],
+      [0.95, 0.35, -0.4],
+      [-0.55, -0.55, -0.5],
+      [0.7, -0.5, 0.55],
+      [0, -1.3, 0],
+    ];
+    const edges: [number, number][] = [
+      [0, 1], [0, 2], [1, 3], [2, 4], [1, 4], [2, 3], [3, 5], [4, 5],
+    ];
+    nodeCoords.forEach((p, idx) => {
+      const nodeMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(idx === 0 || idx === 5 ? 0.24 : 0.19, 24, 24),
+        idx % 2 === 0 ? matPlasma : matIridescentPurple,
+      );
+      nodeMesh.position.set(p[0], p[1], p[2]);
+      neuralGit.add(nodeMesh);
+    });
+    edges.forEach(([a, b]) => {
+      const vA = new THREE.Vector3(...nodeCoords[a]);
+      const vB = new THREE.Vector3(...nodeCoords[b]);
+      const dist = vA.distanceTo(vB);
+      const edge = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, dist, 10), matChromeCyan);
+      edge.position.copy(vA).add(vB).multiplyScalar(0.5);
+      edge.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vB.clone().sub(vA).normalize());
+      neuralGit.add(edge);
+    });
+    const gitRing = new THREE.Mesh(new THREE.TorusGeometry(1.85, 0.025, 12, 96), matWireCyan);
+    gitRing.rotation.x = Math.PI / 2.2;
+    neuralGit.add(gitRing);
+
     const models = [
       cyberOrb,
       holoCore,
@@ -476,6 +613,11 @@ export default function WebGLStudio() {
       coffeeMug,
       headphones,
       rocket,
+      codeBrackets,
+      devTerminal,
+      dbStack,
+      cpuChip,
+      neuralGit,
     ];
     models.forEach((m, idx) => {
       m.visible = idx === 0;
@@ -669,6 +811,19 @@ export default function WebGLStudio() {
       } else if (rocket.visible) {
         thrusterFlame.scale.y = 0.85 + Math.sin(t * 18) * 0.2;
         rocket.position.y = Math.sin(t * 2.2) * 0.14;
+      } else if (codeBrackets.visible) {
+        slashMesh.rotation.y = t * 0.5;
+        codeOrbitRing.rotation.z = t * 0.45;
+      } else if (devTerminal.visible) {
+        termCursor.visible = Math.floor(t * 2.4) % 2 === 0;
+      } else if (dbStack.visible) {
+        dbRings.forEach((r, idx) => {
+          r.rotation.z = t * (0.4 + idx * 0.15);
+        });
+      } else if (cpuChip.visible) {
+        cpuHalo.rotation.z = t * 0.55;
+      } else if (neuralGit.visible) {
+        gitRing.rotation.z = -t * 0.4;
       }
 
       bloomSprite.material.opacity = 0.72 + Math.sin(t * 2.1) * 0.14;
@@ -827,7 +982,7 @@ export default function WebGLStudio() {
             </div>
           </div>
 
-          <div className="lab-hint">Drag to rotate &middot; Scroll selector for 10 3D models</div>
+          <div className="lab-hint">Drag to rotate &middot; Scroll selector for 15 3D models</div>
 
           <div
             className="lab-model-selector"
