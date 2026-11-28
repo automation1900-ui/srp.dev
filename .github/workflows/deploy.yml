@@ -30,7 +30,7 @@ jobs:
           node-version: "22"
           cache: "pnpm"
       - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile --allow-build=esbuild --allow-build=@tailwindcss/oxide
+        run: pnpm install --no-frozen-lockfile
       - name: Build
         run: pnpm build
       - name: Upload artifact
