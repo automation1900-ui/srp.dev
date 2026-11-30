@@ -35,7 +35,7 @@ export function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.75, ease: EASE, delay: 0.25 }}
         >
-          Websites &amp; 3D Web Apps by SRP Developer.
+          Websites &amp; 3D Web Apps by SRP.dev (srpdev).
         </motion.h1>
 
         <motion.p

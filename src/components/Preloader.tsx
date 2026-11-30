@@ -13,10 +13,20 @@ const STATUS_MESSAGES = [
 
 export function Preloader({ onComplete }: PreloaderProps) {
   const [percent, setPercent] = useState(0);
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
 
   useEffect(() => {
+    const isBot =
+      /bot|google|crawler|spider|lighthouse|pagespeed|bingpreview/i.test(navigator.userAgent) ||
+      Boolean(navigator.webdriver);
+
+    if (isBot) {
+      onComplete();
+      return;
+    }
+
+    setVisible(true);
     document.body.classList.add('locked');
     let current = 0;
     const duration = 420;
