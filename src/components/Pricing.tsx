@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { PRICING_TIERS, type CurrencyCode } from '../data/portfolioData';

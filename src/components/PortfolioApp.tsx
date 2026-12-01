@@ -1,21 +1,43 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+'use client';
+
+import dynamic from 'next/dynamic';
+import { useCallback, useEffect, useState } from 'react';
 import { MotionConfig, motion, useScroll, useSpring } from 'motion/react';
-import { Preloader } from './components/Preloader';
-import { Navbar } from './components/Navbar';
-import { Hero } from './components/Hero';
-import { StoryMarquee } from './components/StoryMarquee';
-import { TrustPillars } from './components/TrustPillars';
-import { Services } from './components/Services';
-import { CaseStudies } from './components/CaseStudies';
-import { WhyChoose } from './components/WhyChoose';
-import { ProcessTimeline } from './components/ProcessTimeline';
-import { Pricing } from './components/Pricing';
-import { FAQ } from './components/FAQ';
-import { FinalCTA, Footer, StickyCTA } from './components/FooterAndCTA';
+import { Preloader } from './Preloader';
+import { Navbar } from './Navbar';
+import { Hero } from './Hero';
+import { StoryMarquee } from './StoryMarquee';
+import { TrustPillars } from './TrustPillars';
+import { Services } from './Services';
+import { CaseStudies } from './CaseStudies';
+import { WhyChoose } from './WhyChoose';
+import { ProcessTimeline } from './ProcessTimeline';
+import { Pricing } from './Pricing';
+import { FAQ } from './FAQ';
+import { FinalCTA, Footer, StickyCTA } from './FooterAndCTA';
 
-const WebGLStudio = lazy(() => import('./components/WebGLStudio'));
+const WebGLStudio = dynamic(() => import('./WebGLStudio'), {
+  ssr: false,
+  loading: () => (
+    <section className="lab-section" id="lab">
+      <div className="container">
+        <div className="section-center-head">
+          <h2 className="section-heading-lg">Interactive 3D WebGL Lab</h2>
+          <p className="section-subheading">
+            Hardware-accelerated 3D graphics rendered live on the GPU. Centered and responsive on every screen size.
+          </p>
+        </div>
+        <div className="lab-canvas-container flex items-center justify-center">
+          <span className="font-mono text-xs tracking-widest text-white/50">
+            INITIALIZING 3D WEBGL STUDIO...
+          </span>
+        </div>
+      </div>
+    </section>
+  ),
+});
 
-export default function App() {
+export function PortfolioApp() {
   const [, setPreloaderDone] = useState(false);
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -66,13 +88,11 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      {/* GPU-composited Top Scroll Progress Line */}
       <motion.div
         className="scroll-progress-line"
         style={{ width: '100%', scaleX, transformOrigin: 'left' }}
       />
 
-      {/* Subtle Grid Mesh */}
       <div className="bg-grid-mesh" />
 
       <Preloader onComplete={handlePreloaderComplete} />
@@ -84,23 +104,7 @@ export default function App() {
         <TrustPillars />
         <Services />
         <CaseStudies />
-
-        <Suspense
-          fallback={
-            <section className="lab-section" id="lab">
-              <div className="container">
-                <div className="lab-canvas-container flex items-center justify-center">
-                  <span className="font-mono text-xs tracking-widest text-white/50">
-                    INITIALIZING 3D WEBGL STUDIO...
-                  </span>
-                </div>
-              </div>
-            </section>
-          }
-        >
-          <WebGLStudio />
-        </Suspense>
-
+        <WebGLStudio />
         <WhyChoose />
         <ProcessTimeline />
         <Pricing />

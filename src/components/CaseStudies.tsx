@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { CASE_STUDIES, WHATSAPP_BASE, type CaseStudy } from '../data/portfolioData';

@@ -1,3 +1,5 @@
+'use client';
+
 import { motion } from 'motion/react';
 import { WHY_CHOOSE_ITEMS } from '../data/portfolioData';
 

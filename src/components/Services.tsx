@@ -1,3 +1,5 @@
+'use client';
+
 import type { PointerEvent } from 'react';
 import { motion } from 'motion/react';
 import { SERVICES, WHATSAPP_BASE, type ServiceItem } from '../data/portfolioData';
