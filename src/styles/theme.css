@@ -19,9 +19,9 @@
       --accent-purple: #a855f7;
       --grad-electric: linear-gradient(90deg, #4EA3E0 0%, #a855f7 100%);
       --grad-glow: radial-gradient(circle, rgba(78, 163, 224, 0.18) 0%, transparent 70%);
-      --font-heading: var(--font-sora), -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-body: var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: var(--font-mono-jb), monospace;
+      --font-heading: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
       --ease: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
