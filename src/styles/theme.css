@@ -12,6 +12,7 @@
     }
 
     :root {
+      color-scheme: dark only;
       --accent-electric: #4EA3E0;
       --accent-electric-glow: rgba(78, 163, 224, 0.45);
       --accent-light: #78B8E8;
@@ -25,6 +26,8 @@
     }
 
     html {
+      color-scheme: dark only;
+      forced-color-adjust: none;
       scroll-behavior: smooth;
       background-color: #000000;
       color: #ffffff;
@@ -36,6 +39,8 @@
     }
 
     body {
+      color-scheme: dark only;
+      forced-color-adjust: none;
       background-color: #000000;
       color: #ffffff;
       min-height: 100vh;
@@ -715,8 +720,8 @@
       width: 42px;
       height: 42px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       position: relative;
       display: flex;
       align-items: center;
@@ -738,7 +743,9 @@
       left: 12px;
       right: 12px;
       height: 2px;
-      background: #ffffff;
+      background-color: #ffffff;
+      opacity: 1;
+      z-index: 2;
       border-radius: 2px;
       transition: top 0.2s 0.25s, transform 0.3s, background 0.3s;
     }
@@ -1034,10 +1041,8 @@
       text-align: center;
       max-width: 1000px;
       margin-bottom: 24px;
-      background-image: linear-gradient(144.5deg, #FFFFFF 28%, rgba(255, 255, 255, 0.65) 115%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+      color: #ffffff;
+      text-shadow: 0 2px 24px rgba(255, 255, 255, 0.12);
     }
 
     .hero-desc {
@@ -2649,10 +2654,7 @@
       line-height: 1.05;
       color: #ffffff;
       margin-bottom: 24px;
-      background-image: linear-gradient(180deg, #FFFFFF 0%, rgba(255, 255, 255, 0.7) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+      text-shadow: 0 2px 24px rgba(255, 255, 255, 0.12);
     }
 
     .cta-subtext {
