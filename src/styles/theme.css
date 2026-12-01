@@ -978,13 +978,12 @@
 
     .hero-glow-orb {
       position: absolute;
-      top: 20%;
-      left: 20%;
-      width: 400px;
-      height: 400px;
-      background: rgba(78, 163, 224, 0.12);
+      top: 12%;
+      left: 12%;
+      width: 560px;
+      height: 560px;
+      background: radial-gradient(circle, rgba(78, 163, 224, 0.14) 0%, rgba(168, 85, 247, 0.05) 45%, transparent 70%);
       border-radius: 50%;
-      filter: blur(110px);
       z-index: 1;
       pointer-events: none;
     }
@@ -2637,13 +2636,32 @@
       left: 50%;
       transform: translate(-50%, -50%);
       width: 100%;
-      height: 600px;
-      max-width: 900px;
-      background: rgba(78, 163, 224, 0.15);
-      filter: blur(140px);
+      height: 620px;
+      max-width: 960px;
+      background: radial-gradient(ellipse at center, rgba(78, 163, 224, 0.16) 0%, rgba(168, 85, 247, 0.06) 45%, transparent 70%);
       border-radius: 50%;
       pointer-events: none;
       z-index: 0;
+    }
+
+    /* Native-app scroll smoothness: skip off-screen layout/paint until near viewport */
+    .services-section,
+    .projects-section,
+    .lab-section,
+    .why-choose-section,
+    .process-section,
+    .pricing-section,
+    .faq-section,
+    footer {
+      content-visibility: auto;
+      contain-intrinsic-size: 1px 640px;
+    }
+
+    .story-track,
+    .island-strip,
+    .sticky-cta-dock {
+      will-change: transform;
+      transform: translateZ(0);
     }
 
     .cta-heading {

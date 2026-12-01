@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { MotionConfig, motion, useScroll, useSpring } from 'motion/react';
 import { Preloader } from './Preloader';
 import { Navbar } from './Navbar';
@@ -16,26 +16,51 @@ import { Pricing } from './Pricing';
 import { FAQ } from './FAQ';
 import { FinalCTA, Footer, StickyCTA } from './FooterAndCTA';
 
+const LabFallback = () => (
+  <section className="lab-section" id="lab">
+    <div className="container">
+      <div className="section-center-head">
+        <h2 className="section-heading-lg">Interactive 3D WebGL Lab</h2>
+        <p className="section-subheading">
+          Hardware-accelerated 3D graphics rendered live on the GPU. Centered and responsive on every screen size.
+        </p>
+      </div>
+      <div className="lab-canvas-container flex items-center justify-center">
+        <span className="font-mono text-xs tracking-widest text-white/50">
+          INITIALIZING 3D WEBGL STUDIO...
+        </span>
+      </div>
+    </div>
+  </section>
+);
+
 const WebGLStudio = dynamic(() => import('./WebGLStudio'), {
   ssr: false,
-  loading: () => (
-    <section className="lab-section" id="lab">
-      <div className="container">
-        <div className="section-center-head">
-          <h2 className="section-heading-lg">Interactive 3D WebGL Lab</h2>
-          <p className="section-subheading">
-            Hardware-accelerated 3D graphics rendered live on the GPU. Centered and responsive on every screen size.
-          </p>
-        </div>
-        <div className="lab-canvas-container flex items-center justify-center">
-          <span className="font-mono text-xs tracking-widest text-white/50">
-            INITIALIZING 3D WEBGL STUDIO...
-          </span>
-        </div>
-      </div>
-    </section>
-  ),
+  loading: LabFallback,
 });
+
+function LazyWebGLSection() {
+  const [shouldLoad, setShouldLoad] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el || shouldLoad) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setShouldLoad(true);
+          obs.disconnect();
+        }
+      },
+      { rootMargin: '420px 0px' },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [shouldLoad]);
+
+  return <div ref={sentinelRef}>{shouldLoad ? <WebGLStudio /> : <LabFallback />}</div>;
+}
 
 export function PortfolioApp() {
   const [, setPreloaderDone] = useState(false);
@@ -104,7 +129,7 @@ export function PortfolioApp() {
         <TrustPillars />
         <Services />
         <CaseStudies />
-        <WebGLStudio />
+        <LazyWebGLSection />
         <WhyChoose />
         <ProcessTimeline />
         <Pricing />

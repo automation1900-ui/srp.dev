@@ -23,7 +23,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
       /bot|google|crawler|spider|lighthouse|pagespeed|bingpreview/i.test(navigator.userAgent) ||
       Boolean(navigator.webdriver);
 
-    if (isBot) {
+    if (isBot || sessionStorage.getItem('srp_preloaded')) {
       onComplete();
       return;
     }
@@ -31,21 +31,22 @@ export function Preloader({ onComplete }: PreloaderProps) {
     setVisible(true);
     document.body.classList.add('locked');
     let current = 0;
-    const duration = 420;
+    const duration = 260;
     const intervalMs = 16;
     const step = 100 / (duration / intervalMs);
 
     const timer = window.setInterval(() => {
-      current += step + Math.random() * 4.5;
+      current += step + Math.random() * 6.5;
       if (current >= 100) {
         current = 100;
         setPercent(100);
         window.clearInterval(timer);
         window.setTimeout(() => {
+          sessionStorage.setItem('srp_preloaded', '1');
           setVisible(false);
           document.body.classList.remove('locked');
           onComplete();
-        }, 110);
+        }, 70);
       } else {
         setPercent(Math.floor(current));
       }
